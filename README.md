@@ -18,28 +18,14 @@ Inspired by [It Ain't Broke: Why Software Fundamentals Matter More Than Ever —
 
 These skills work with [OpenCode](https://opencode.ai) and any agent that discovers skills from `.agents/skills/*/SKILL.md`.
 
-### Quick install (all skills)
-
-Clone this repo and copy the skill folders into your project:
+### Install skills
 
 ```bash
-git clone https://github.com/fveracoechea/agent-skills.git
-cp -r agent-skills/*/ /path/to/your-project/.agents/skills/
-```
+npx skills add fveracoechea/agent-skills
 
-### Pick individual skills
+# or
 
-Use [skills.sh](https://skills.sh/) to install just the skills you need:
-
-```bash
-npx skills add mattpocock/skills              # grill-me, tdd, ubiquitous-language, to-prd, to-issues, triage-issue, request-refactor-plan, design-an-interface, improve-codebase-architecture, edit-article, write-a-skill
-npx skills add vercel-labs/agent-skills        # vercel-react-best-practices, vercel-composition-patterns
-npx skills add better-auth/skills             # better-auth-best-practices
-npx skills add better-auth/security           # better-auth-security
-npx skills add remix-run/agent-skills         # react-router-framework-mode
-npx skills add vercel/turborepo               # turborepo
-npx skills add anthropics/skills              # frontend-design
-npx skills add vercel-labs/agent-browser       # agent-browser
+bunx skills add fveracoechea/agent-skills
 ```
 
 ### How discovery works
