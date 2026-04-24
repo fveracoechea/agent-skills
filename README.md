@@ -14,6 +14,48 @@ Inspired by [It Ain't Broke: Why Software Fundamentals Matter More Than Ever —
 6. **Deepen shallow modules.** `improve-codebase-architecture` finds related code and wraps it in deep modules with simple interfaces.
 7. **Design the interface, delegate the implementation.** `design-an-interface` explores multiple interface designs in parallel so you can pick the best one.
 
+## Install
+
+These skills work with [OpenCode](https://opencode.ai) and any agent that discovers skills from `.agents/skills/*/SKILL.md`.
+
+### Quick install (all skills)
+
+Clone this repo and copy the skill folders into your project:
+
+```bash
+git clone https://github.com/fveracoechea/agent-skills.git
+cp -r agent-skills/*/ /path/to/your-project/.agents/skills/
+```
+
+### Pick individual skills
+
+Use [skills.sh](https://skills.sh/) to install just the skills you need:
+
+```bash
+npx skills add mattpocock/skills              # grill-me, tdd, ubiquitous-language, to-prd, to-issues, triage-issue, request-refactor-plan, design-an-interface, improve-codebase-architecture, edit-article, write-a-skill
+npx skills add vercel-labs/agent-skills        # vercel-react-best-practices, vercel-composition-patterns
+npx skills add better-auth/skills             # better-auth-best-practices
+npx skills add better-auth/security           # better-auth-security
+npx skills add remix-run/agent-skills         # react-router-framework-mode
+npx skills add vercel/turborepo               # turborepo
+npx skills add anthropics/skills              # frontend-design
+npx skills add vercel-labs/agent-browser       # agent-browser
+```
+
+### How discovery works
+
+OpenCode searches these locations for skills, in order:
+
+- `.opencode/skills/<name>/SKILL.md`
+- `.agents/skills/<name>/SKILL.md`
+- `.claude/skills/<name>/SKILL.md`
+
+It walks up from your current directory to the git root, loading any matching `SKILL.md` files it finds. Global skills are also loaded from `~/.agents/skills/` and `~/.claude/skills/`.
+
+The agent sees a list of available skills with names and descriptions. When you invoke a skill (or the agent decides to use one), it loads the full `SKILL.md` content into context.
+
+For full documentation on skills, see the [OpenCode Agent Skills docs](https://opencode.ai/docs/skills/).
+
 ---
 
 ## Planning and Refactoring
@@ -43,7 +85,7 @@ Inspired by [It Ain't Broke: Why Software Fundamentals Matter More Than Ever —
 | `react-router-framework-mode` | Full-stack React apps with React Router framework mode (loaders, actions, forms) |
 | `vercel-react-best-practices` | React/Next.js performance optimization (70 rules, 8 categories) |
 | `frontend-design` | Production-grade UI design that avoids generic AI aesthetics |
-| `playwriter` | Browser automation via your existing Chrome (for JS-heavy sites) |
+| `agent-browser` | Browser automation for AI agents (for JS-heavy sites) |
 
 ## Infrastructure
 
@@ -62,28 +104,22 @@ Inspired by [It Ain't Broke: Why Software Fundamentals Matter More Than Ever —
 
 ## Philosophy
 
-There is a movement right now called specs-to-code. The idea is that you write a specification about how an application is supposed to work, then you use AI to turn it into code. If something breaks, you go back to the spec, tweak it, and run the compiler again. You never really look at the code. The code manages itself.
+The specs-to-code movement says you can write a spec, have AI turn it into code, and when something breaks just tweak the spec and compile again. If you have tried this, you know what happens: okay code the first run, worse code the second, garbage by the fifth. That is software entropy (*The Pragmatic Programmer*). Every change made without thinking about the whole design makes the codebase a little worse, and the AI accelerates that.
 
-If you have tried this, you already know what happens. The first run produces okay code. The second run produces worse code. By the fifth or sixth run, you are staring at garbage. Every iteration makes it worse. The idea that we can just ignore the code and let it manage itself is vibing coding by another name.
+The assumption behind specs-to-code is that **code is cheap**. It is not. Bad code is the most expensive it has ever been, because a codebase that is hard to change locks you out of everything AI can offer. AI in a good codebase does really, really well. Good codebases matter more than ever, which means software fundamentals matter more than ever.
 
-This is software entropy, a concept from *The Pragmatic Programmer*. Every time you make a change to a codebase and only think about that change, not the design of the whole system, the codebase gets a little worse. It tends towards disaster, towards collapse. The AI accelerates this because it moves fast and changes a lot at once.
+John Ousterhout (*A Philosophy of Software Design*) defines complexity as anything that makes a system hard to understand and modify. A bad codebase is one you cannot change without causing bugs. A good codebase is easy to change. Each skill below addresses a specific failure mode and traces back to an old idea.
 
-The driving assumption behind specs-to-code is that **code is cheap**. You have probably heard that phrase. But code is not cheap. In fact, bad code is the most expensive it has ever been, because if you have a codebase that is hard to change, you cannot take advantage of anything AI can offer. AI in a good codebase does really, really well. Good codebases matter more than ever, which means software fundamentals matter more than ever.
+**The AI did not do what I wanted.** You and the AI do not share a design concept (Frederick P. Brooks). There is an invisible theory of the thing you are building, and it is not the same in both heads. `grill-me` fixes this by interviewing you relentlessly, resolving each branch of the decision tree one question at a time, until you reach shared understanding.
 
-So what does a good codebase look like? John Ousterhout in *A Philosophy of Software Design* defines complexity as anything related to the structure of a software system that makes it hard to understand and modify. A bad codebase is one you cannot change without causing bugs. A good codebase is easy to change.
+**The AI is way too verbose.** This is the same language gap you hit working with domain experts. Domain-Driven Design calls the fix a ubiquitous language: everyone uses the same terms derived from the same domain model. `ubiquitous-language` scans your codebase, flags ambiguities, and saves a glossary. Precise terms make the AI think less verbosely and implement more accurately.
 
-Each of these skills addresses a specific failure mode you hit when working with AI, and each one traces back to an old idea from software fundamentals.
+**It built the right thing but it does not work.** Feedback loops (types, tests, browser) are the obvious fix, but the AI does not use them well. It does too much at once. *The Pragmatic Programmer* calls this outrunning your headlights: the rate of feedback is your speed limit. `tdd` forces the red-green-refactor loop so the AI takes small, deliberate steps.
 
-**Failure mode: the AI did not do what I wanted.** You had a good idea in your head, and the AI just did something different. As *The Pragmatic Programmer* says, no one knows exactly what they want. There is a communication barrier between you and the AI. Frederick P. Brooks calls this the design concept: when two people design something together, there is an ephemeral idea of the thing floating between them. It is not an asset. You cannot put it in a markdown file. It is the invisible shared theory of what you are building. You and the AI do not share a design concept. That is what `grill-me` fixes. It interviews you relentlessly, walking down each branch of the decision tree, resolving dependencies between decisions one by one, until you reach shared understanding. The conversation that comes out of that becomes the foundation for a PRD or issues.
+**The AI does not understand your code.** Shallow modules (tiny blobs, complex interfaces) make the codebase impossible to navigate. Deep modules hide lots of functionality behind a simple interface. `improve-codebase-architecture` finds related code and wraps it in deep modules. The boundaries become so simple you test at the interface and verify there.
 
-**Failure mode: the AI is way too verbose.** You and the AI are talking across purposes, using too many words to communicate what should be simple. This is the same problem you hit working with domain experts. If a domain expert wants you to build something about microchips and you have no idea what microchips are, you need to establish a shared language. Domain-Driven Design calls this a ubiquitous language: conversations among developers, expressions in the code, and conversations with domain experts all derive from the same domain model. `ubiquitous-language` scans your codebase, finds the terminology, flags ambiguities, and saves a glossary. Having precise terms makes the AI think less verbosely and implement more accurately. You keep this file open the whole time you work.
+**Your brain cannot keep up.** Deep modules let you treat each one as a gray box: design the interface carefully, let the AI handle the inside, verify from the outside with tests. `design-an-interface` helps by exploring multiple interface designs in parallel (Ousterhout's "Design It Twice") so you pick the best boundary.
 
-**Failure mode: it built the right thing but it does not work.** The obvious fix is feedback loops: static types, automated tests, and giving the AI browser access. But even with feedback loops, the AI does not use them well. It does way too much at once, produces huge amounts of code, and then thinks "maybe I should type check that." *The Pragmatic Programmer* calls this outrunning your headlights. The rate of feedback is your speed limit. You should be testing as you go, taking small deliberate steps. The AI by default is terrible at this. `tdd` fixes it by forcing the red-green-refactor loop: write a failing test first, make it pass, then refactor.
+This means your modules need to be part of your ubiquitous language and your planning. When you write a PRD, be specific about which modules change and how their interfaces are modified. As Kent Beck says, invest in the design of the system every day. Specs-to-code is divesting from the design. This is investing in it.
 
-**Failure mode: the AI does not understand your code.** The AI attempts to explore the codebase but gets lost because it is poorly laid out, filled with shallow modules. It does not reach the right module in time, or does not understand all the dependencies. Shallow modules are tiny blobs with not much functionality and complex interfaces. Deep modules are the opposite: lots of functionality hidden behind a simple interface. You can look inside if you want, but you do not need to. `improve-codebase-architecture` finds related code and wraps it in deep modules. The boundaries become so simple that you test at the interface, verify there, and you are done. This is a codebase that rewards TDD.
-
-**Failure mode: your brain cannot keep up.** You are shipping more code than ever but you are exhausted, because a shallow codebase forces you to keep everything in your head. Deep modules change that. You can treat them as gray boxes: design the interface carefully, but do not worry too much about the implementation inside. The AI handles that. You just test from the outside and verify. This has saved people's brains. `design-an-interface` helps by exploring multiple radically different interface designs in parallel, based on Ousterhout's "Design It Twice" principle, so you pick the best boundary and then let the AI fill in the inside.
-
-But this means you need to be aware of your modules all the time. They need to be part of your ubiquitous language. You need to think about them in your planning. When writing a PRD, be specific about the module changes and the interfaces inside those modules and how they are being modified. Think about them all the time. As Kent Beck says, invest in the design of the system every day. That is the core. Specs-to-code is divesting from the design. This is investing in it.
-
-Think of the AI as a really great on-the-ground programmer, a kind of tactical programmer, a sergeant on the ground making code changes. You need someone above that. You need someone thinking on the strategic level. That is you. And that requires software fundamental skills that we have been using for twenty years, for longer. Code is not cheap. That is the message. Code is important.
+Think of the AI as a brilliant sergeant on the ground. Fast, capable, great at executing orders. But it needs someone thinking at the strategic level. That is you. And that requires software fundamentals we have been using for decades. Code is not cheap. Code is important.
